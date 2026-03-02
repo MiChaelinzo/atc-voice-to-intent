@@ -18,15 +18,15 @@ export default function AerospaceBackground() {
     window.addEventListener('resize', resizeCanvas)
 
     const stars: { x: number; y: number; size: number; opacity: number; speed: number }[] = []
-    const starCount = 200
+    const starCount = 100
 
     for (let i = 0; i < starCount; i++) {
       stars.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        size: Math.random() * 2,
-        opacity: Math.random() * 0.7 + 0.3,
-        speed: Math.random() * 0.2 + 0.05
+        size: Math.random() * 1.2,
+        opacity: Math.random() * 0.4 + 0.1,
+        speed: Math.random() * 0.1 + 0.02
       })
     }
 
@@ -35,20 +35,20 @@ export default function AerospaceBackground() {
     const pulses: { x: number; y: number; radius: number; maxRadius: number; opacity: number }[] = []
 
     const addPulse = () => {
-      if (Math.random() > 0.98) {
+      if (Math.random() > 0.99) {
         pulses.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
           radius: 0,
-          maxRadius: Math.random() * 100 + 50,
-          opacity: 0.6
+          maxRadius: Math.random() * 80 + 40,
+          opacity: 0.3
         })
       }
     }
 
     const drawRadarGrid = () => {
-      ctx.strokeStyle = 'rgba(115, 230, 190, 0.08)'
-      ctx.lineWidth = 1
+      ctx.strokeStyle = 'rgba(115, 230, 190, 0.04)'
+      ctx.lineWidth = 0.5
 
       for (let x = 0; x < canvas.width; x += gridSize) {
         ctx.beginPath()
@@ -71,8 +71,8 @@ export default function AerospaceBackground() {
       const radius = Math.max(canvas.width, canvas.height) * 1.5
 
       const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius)
-      gradient.addColorStop(0, 'rgba(115, 230, 190, 0.15)')
-      gradient.addColorStop(0.3, 'rgba(115, 230, 190, 0.08)')
+      gradient.addColorStop(0, 'rgba(115, 230, 190, 0.06)')
+      gradient.addColorStop(0.3, 'rgba(115, 230, 190, 0.03)')
       gradient.addColorStop(1, 'rgba(115, 230, 190, 0)')
 
       ctx.save()
@@ -86,7 +86,7 @@ export default function AerospaceBackground() {
       ctx.fill()
       ctx.restore()
 
-      radarSweepAngle.current += 0.005
+      radarSweepAngle.current += 0.003
     }
 
     const drawStars = () => {
@@ -106,8 +106,8 @@ export default function AerospaceBackground() {
 
     const drawPulses = () => {
       pulses.forEach((pulse, index) => {
-        pulse.radius += 2
-        pulse.opacity -= 0.01
+        pulse.radius += 1.5
+        pulse.opacity -= 0.008
 
         if (pulse.opacity <= 0 || pulse.radius >= pulse.maxRadius) {
           pulses.splice(index, 1)
@@ -117,7 +117,7 @@ export default function AerospaceBackground() {
         ctx.beginPath()
         ctx.arc(pulse.x, pulse.y, pulse.radius, 0, Math.PI * 2)
         ctx.strokeStyle = `rgba(115, 230, 190, ${pulse.opacity})`
-        ctx.lineWidth = 2
+        ctx.lineWidth = 1
         ctx.stroke()
       })
     }
@@ -146,7 +146,7 @@ export default function AerospaceBackground() {
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none z-0"
-      style={{ opacity: 0.6 }}
+      style={{ opacity: 0.4 }}
     />
   )
 }

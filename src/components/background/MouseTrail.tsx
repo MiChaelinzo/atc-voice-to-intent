@@ -40,8 +40,8 @@ export default function MouseTrail() {
       const dy = mousePos.current.y - prevMousePos.current.y
       const distance = Math.sqrt(dx * dx + dy * dy)
 
-      if (distance > 2) {
-        const numParticles = Math.min(Math.floor(distance / 8), 5)
+      if (distance > 5) {
+        const numParticles = Math.min(Math.floor(distance / 15), 2)
         
         for (let i = 0; i < numParticles; i++) {
           const ratio = i / numParticles
@@ -52,14 +52,14 @@ export default function MouseTrail() {
             x,
             y,
             life: 1,
-            vx: (Math.random() - 0.5) * 0.5,
-            vy: (Math.random() - 0.5) * 0.5 - 0.2
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3 - 0.1
           })
         }
       }
 
-      if (trailPoints.current.length > 300) {
-        trailPoints.current = trailPoints.current.slice(-300)
+      if (trailPoints.current.length > 150) {
+        trailPoints.current = trailPoints.current.slice(-150)
       }
     }
 
@@ -73,10 +73,10 @@ export default function MouseTrail() {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
 
       trailPoints.current = trailPoints.current.filter((point) => {
-        point.life -= 0.015
+        point.life -= 0.02
         point.x += point.vx
         point.y += point.vy
-        point.vy += 0.02
+        point.vy += 0.015
 
         return point.life > 0
       })
@@ -88,16 +88,16 @@ export default function MouseTrail() {
           trailPoints.current[0].x,
           trailPoints.current[0].y
         )
-        gradient.addColorStop(0, 'rgba(115, 230, 190, 0.8)')
-        gradient.addColorStop(0.5, 'rgba(115, 230, 190, 0.4)')
+        gradient.addColorStop(0, 'rgba(115, 230, 190, 0.25)')
+        gradient.addColorStop(0.5, 'rgba(115, 230, 190, 0.12)')
         gradient.addColorStop(1, 'rgba(115, 230, 190, 0)')
 
         ctx.strokeStyle = gradient
-        ctx.lineWidth = 3
+        ctx.lineWidth = 1.5
         ctx.lineCap = 'round'
         ctx.lineJoin = 'round'
-        ctx.shadowBlur = 15
-        ctx.shadowColor = 'rgba(115, 230, 190, 0.6)'
+        ctx.shadowBlur = 5
+        ctx.shadowColor = 'rgba(115, 230, 190, 0.2)'
 
         ctx.beginPath()
         ctx.moveTo(trailPoints.current[0].x, trailPoints.current[0].y)
@@ -119,19 +119,19 @@ export default function MouseTrail() {
       }
 
       trailPoints.current.forEach((point, index) => {
-        const size = 2 + (index / trailPoints.current.length) * 3
-        const alpha = point.life * 0.6
+        const size = 1 + (index / trailPoints.current.length) * 1.5
+        const alpha = point.life * 0.3
 
         ctx.beginPath()
         ctx.arc(point.x, point.y, size, 0, Math.PI * 2)
         ctx.fillStyle = `rgba(115, 230, 190, ${alpha})`
-        ctx.shadowBlur = 10
-        ctx.shadowColor = 'rgba(115, 230, 190, 0.8)'
+        ctx.shadowBlur = 3
+        ctx.shadowColor = 'rgba(115, 230, 190, 0.3)'
         ctx.fill()
       })
 
       if (isMouseMoving.current) {
-        const glowSize = 20
+        const glowSize = 12
         const glowGradient = ctx.createRadialGradient(
           mousePos.current.x,
           mousePos.current.y,
@@ -140,8 +140,8 @@ export default function MouseTrail() {
           mousePos.current.y,
           glowSize
         )
-        glowGradient.addColorStop(0, 'rgba(115, 230, 190, 0.4)')
-        glowGradient.addColorStop(0.5, 'rgba(115, 230, 190, 0.2)')
+        glowGradient.addColorStop(0, 'rgba(115, 230, 190, 0.15)')
+        glowGradient.addColorStop(0.5, 'rgba(115, 230, 190, 0.08)')
         glowGradient.addColorStop(1, 'rgba(115, 230, 190, 0)')
 
         ctx.beginPath()
