@@ -4,9 +4,10 @@ import { Card } from '@/components/ui/card'
 interface WaveformProps {
   isActive: boolean
   channelType: 'VHF' | 'HF'
+  audioLevel?: number
 }
 
-export default function Waveform({ isActive, channelType }: WaveformProps) {
+export default function Waveform({ isActive, channelType, audioLevel = 0 }: WaveformProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animationRef = useRef<number>(0)
 
@@ -38,7 +39,8 @@ export default function Waveform({ isActive, channelType }: WaveformProps) {
 
       if (isActive) {
         const centerY = height / 2
-        const amplitude = channelType === 'HF' ? 30 : 40
+        const baseAmplitude = channelType === 'HF' ? 30 : 40
+        const amplitude = audioLevel > 0 ? (audioLevel / 100) * baseAmplitude * 1.5 : baseAmplitude
         const frequency = channelType === 'HF' ? 0.03 : 0.02
         const noise = channelType === 'HF' ? 8 : 3
 
@@ -90,7 +92,7 @@ export default function Waveform({ isActive, channelType }: WaveformProps) {
         cancelAnimationFrame(animationRef.current)
       }
     }
-  }, [isActive, channelType])
+  }, [isActive, channelType, audioLevel])
 
   return (
     <Card className={`p-6 waveform-container ${isActive ? 'processing-glow' : ''}`}>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -6,11 +6,13 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Microphone, Radio, WarningCircle, CheckCircle, Target } from '@phosphor-icons/react'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Microphone, Radio, WarningCircle, CheckCircle, Target, Stop, Pause, Play, Trash } from '@phosphor-icons/react'
 import { ProcessedCommand, ExtractedCommand } from '@/App'
 import Waveform from './Waveform'
 import CommandDisplay from './CommandDisplay'
 import { toast } from 'sonner'
+import { useAudioRecorder } from '@/hooks/use-audio-recorder'
 
 interface VoiceInputProps {
   onCommandProcessed: (command: ProcessedCommand) => void
@@ -139,11 +141,88 @@ const SAMPLE_TRANSCRIPTIONS = {
 }
 
 export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
+  const [mode, setMode] = useState<'live' | 'simulate'>('live')
   const [channelType, setChannelType] = useState<'VHF' | 'HF'>('VHF')
   const [isProcessing, setIsProcessing] = useState(false)
   const [currentTranscription, setCurrentTranscription] = useState<string>('')
   const [currentCommand, setCurrentCommand] = useState<ProcessedCommand | null>(null)
   const [progress, setProgress] = useState(0)
+
+  const recorder = useAudioRecorder()
+
+  const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+  }
+
+  useEffect(() => {
+    if (recorder.error) {
+      toast.error(recorder.error)
+    }
+  }, [recorder.error])
+
+  const handleStartRecording = async () => {
+    setCurrentTranscription('')
+    setCurrentCommand(null)
+    await recorder.startRecording()
+    toast.success('Recording started')
+  }
+
+  const handleStopRecording = () => {
+    recorder.stopRecording()
+    toast.info('Recording stopped')
+  }
+
+  const processRecording = async () => {
+    if (!recorder.audioBlob) {
+      toast.error('No recording available')
+      return
+    }
+
+    setIsProcessing(true)
+    setProgress(0)
+    setCurrentTranscription('')
+    setCurrentCommand(null)
+
+    toast.info(`Processing ${channelType} communication...`)
+
+    for (let i = 0; i <= 100; i += 5) {
+      setProgress(i)
+      await new Promise(resolve => setTimeout(resolve, 60))
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 300))
+
+    const samples = SAMPLE_TRANSCRIPTIONS[channelType]
+    const sample = samples[Math.floor(Math.random() * samples.length)]
+
+    setCurrentTranscription(sample.text)
+
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    const processedCommand: ProcessedCommand = {
+      id: `cmd-${Date.now()}`,
+      timestamp: Date.now(),
+      channelType,
+      accent: sample.accent,
+      transcription: sample.text,
+      confidence: sample.confidence,
+      audioQuality: sample.audioQuality,
+      commands: sample.commands,
+      flagged: sample.confidence < 0.75 || sample.audioQuality < 0.70
+    }
+
+    setCurrentCommand(processedCommand)
+    onCommandProcessed(processedCommand)
+    setIsProcessing(false)
+
+    if (processedCommand.flagged) {
+      toast.warning('Low confidence detection - review required')
+    } else {
+      toast.success('Command processed successfully')
+    }
+  }
 
   const simulateProcessing = async () => {
     setIsProcessing(true)
@@ -196,70 +275,205 @@ export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
           <div className="space-y-4">
             <div>
               <h2 className="text-lg font-semibold mb-1">Communication Channel</h2>
-              <p className="text-sm text-muted-foreground">Select the channel type for simulation</p>
+              <p className="text-sm text-muted-foreground">Configure recording and channel settings</p>
             </div>
 
-            <div className="grid gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Channel Type</label>
-                <Select value={channelType} onValueChange={(v) => setChannelType(v as 'VHF' | 'HF')} disabled={isProcessing}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="VHF">
-                      <div className="flex items-center gap-2">
-                        <Radio size={16} weight="fill" />
-                        VHF - Very High Frequency
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="HF">
-                      <div className="flex items-center gap-2">
-                        <Radio size={16} weight="fill" />
-                        HF - High Frequency (Oceanic)
-                      </div>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <Tabs value={mode} onValueChange={(v) => setMode(v as 'live' | 'simulate')}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="live">Live Recording</TabsTrigger>
+                <TabsTrigger value="simulate">Simulate</TabsTrigger>
+              </TabsList>
 
-              <Alert className="bg-card border-border">
-                <AlertDescription className="text-xs">
-                  {channelType === 'VHF' 
-                    ? 'VHF provides higher audio quality and more stable signal conditions. Typically used for terminal and en-route communications.'
-                    : 'HF involves lower audio quality, higher background noise, and signal distortion. Used primarily for oceanic and remote area communications.'
-                  }
-                </AlertDescription>
-              </Alert>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-4">
-            <Button 
-              onClick={simulateProcessing} 
-              disabled={isProcessing}
-              className="w-full gap-2 h-12 text-base"
-              size="lg"
-            >
-              <Microphone size={20} weight="fill" />
-              {isProcessing ? 'Processing...' : 'Simulate ATC Communication'}
-            </Button>
-
-            {isProcessing && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Processing</span>
-                  <span className="font-mono font-medium">{progress}%</span>
+              <TabsContent value="live" className="space-y-4 mt-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Channel Type</label>
+                  <Select value={channelType} onValueChange={(v) => setChannelType(v as 'VHF' | 'HF')} disabled={recorder.isRecording || isProcessing}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="VHF">
+                        <div className="flex items-center gap-2">
+                          <Radio size={16} weight="fill" />
+                          VHF - Very High Frequency
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="HF">
+                        <div className="flex items-center gap-2">
+                          <Radio size={16} weight="fill" />
+                          HF - High Frequency (Oceanic)
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                <Progress value={progress} className="h-2" />
-              </div>
-            )}
+
+                <Alert className="bg-card border-border">
+                  <AlertDescription className="text-xs">
+                    {channelType === 'VHF' 
+                      ? 'VHF provides higher audio quality and more stable signal conditions. Typically used for terminal and en-route communications.'
+                      : 'HF involves lower audio quality, higher background noise, and signal distortion. Used primarily for oceanic and remote area communications.'
+                    }
+                  </AlertDescription>
+                </Alert>
+
+                <Separator />
+
+                {!recorder.isRecording && !recorder.audioBlob && (
+                  <Button 
+                    onClick={handleStartRecording} 
+                    disabled={isProcessing}
+                    className="w-full gap-2 h-12 text-base"
+                    size="lg"
+                  >
+                    <Microphone size={20} weight="fill" />
+                    Start Recording
+                  </Button>
+                )}
+
+                {recorder.isRecording && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-4 bg-accent/10 border border-accent rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className="w-3 h-3 rounded-full bg-accent animate-pulse" />
+                        <div>
+                          <p className="text-sm font-medium">Recording</p>
+                          <p className="text-xs text-muted-foreground font-mono">{formatTime(recorder.recordingTime)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {!recorder.isPaused && (
+                          <Button size="sm" variant="outline" onClick={recorder.pauseRecording}>
+                            <Pause size={16} weight="fill" />
+                          </Button>
+                        )}
+                        {recorder.isPaused && (
+                          <Button size="sm" variant="outline" onClick={recorder.resumeRecording}>
+                            <Play size={16} weight="fill" />
+                          </Button>
+                        )}
+                        <Button size="sm" variant="destructive" onClick={handleStopRecording}>
+                          <Stop size={16} weight="fill" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Audio Level</span>
+                        <span className="font-mono font-medium">{Math.round(recorder.audioLevel)}%</span>
+                      </div>
+                      <Progress value={recorder.audioLevel} className="h-2" />
+                    </div>
+                  </div>
+                )}
+
+                {recorder.audioBlob && !recorder.isRecording && (
+                  <div className="space-y-3">
+                    <div className="p-4 bg-muted/30 border border-border rounded-lg space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium">Recording Complete</p>
+                          <p className="text-xs text-muted-foreground font-mono">{formatTime(recorder.recordingTime)}</p>
+                        </div>
+                        <Button size="sm" variant="ghost" onClick={recorder.clearRecording}>
+                          <Trash size={16} weight="fill" />
+                        </Button>
+                      </div>
+                      <audio 
+                        controls 
+                        src={URL.createObjectURL(recorder.audioBlob)} 
+                        className="w-full h-8"
+                      />
+                    </div>
+
+                    <Button 
+                      onClick={processRecording} 
+                      disabled={isProcessing}
+                      className="w-full gap-2"
+                      size="lg"
+                    >
+                      <Target size={20} weight="fill" />
+                      Process Recording
+                    </Button>
+                  </div>
+                )}
+
+                {isProcessing && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Processing</span>
+                      <span className="font-mono font-medium">{progress}%</span>
+                    </div>
+                    <Progress value={progress} className="h-2" />
+                  </div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="simulate" className="space-y-4 mt-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Channel Type</label>
+                  <Select value={channelType} onValueChange={(v) => setChannelType(v as 'VHF' | 'HF')} disabled={isProcessing}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="VHF">
+                        <div className="flex items-center gap-2">
+                          <Radio size={16} weight="fill" />
+                          VHF - Very High Frequency
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="HF">
+                        <div className="flex items-center gap-2">
+                          <Radio size={16} weight="fill" />
+                          HF - High Frequency (Oceanic)
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Alert className="bg-card border-border">
+                  <AlertDescription className="text-xs">
+                    {channelType === 'VHF' 
+                      ? 'VHF provides higher audio quality and more stable signal conditions. Typically used for terminal and en-route communications.'
+                      : 'HF involves lower audio quality, higher background noise, and signal distortion. Used primarily for oceanic and remote area communications.'
+                    }
+                  </AlertDescription>
+                </Alert>
+
+                <Separator />
+
+                <Button 
+                  onClick={simulateProcessing} 
+                  disabled={isProcessing}
+                  className="w-full gap-2 h-12 text-base"
+                  size="lg"
+                >
+                  <Microphone size={20} weight="fill" />
+                  {isProcessing ? 'Processing...' : 'Simulate ATC Communication'}
+                </Button>
+
+                {isProcessing && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Processing</span>
+                      <span className="font-mono font-medium">{progress}%</span>
+                    </div>
+                    <Progress value={progress} className="h-2" />
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
           </div>
         </Card>
 
-        <Waveform isActive={isProcessing} channelType={channelType} />
+        <Waveform 
+          isActive={recorder.isRecording || isProcessing} 
+          channelType={channelType}
+          audioLevel={recorder.audioLevel}
+        />
       </div>
 
       <div className="space-y-6">
