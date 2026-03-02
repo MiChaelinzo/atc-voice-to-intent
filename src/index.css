@@ -115,3 +115,50 @@
 .processing-glow {
   animation: pulse-glow 2s ease-in-out infinite;
 }
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.aerospace-card {
+  position: relative;
+  background: linear-gradient(135deg, oklch(0.25 0.08 240) 0%, oklch(0.22 0.06 240) 100%);
+  border: 1px solid oklch(0.35 0.10 240);
+  box-shadow: 0 4px 20px oklch(0.15 0.05 240 / 0.5);
+}
+
+.aerospace-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, oklch(0.75 0.20 140 / 0.2), transparent, oklch(0.75 0.20 140 / 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px oklch(0.75 0.20 140 / 0.3);
+}

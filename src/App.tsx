@@ -25,6 +25,7 @@ import PerformanceMonitor from '@/components/monitoring/PerformanceMonitor'
 import ExportCenter from '@/components/export/ExportCenter'
 import TrainingMode from '@/components/training/TrainingMode'
 import CollaborationHub from '@/components/collaboration/CollaborationHub'
+import ThemeController from '@/components/background/ThemeController'
 import { useKV } from '@github/spark/hooks'
 
 export interface ProcessedCommand {
@@ -59,9 +60,10 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative">
+      <ThemeController />
       <Toaster />
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50 relative">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
@@ -75,7 +77,7 @@ function App() {
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-6">
+      <main className="container mx-auto px-6 py-6 relative z-10">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full max-w-full grid-cols-10 bg-card">
             <TabsTrigger value="voice" className="gap-2">
@@ -162,7 +164,7 @@ function App() {
         </Tabs>
       </main>
 
-      <footer className="border-t border-border mt-12 py-6">
+      <footer className="border-t border-border mt-12 py-6 relative z-10">
         <div className="container mx-auto px-6">
           <p className="text-xs text-muted-foreground text-center">
             Proof-of-Concept Demonstration • Phase 1 Prototype • Not for Operational Use
