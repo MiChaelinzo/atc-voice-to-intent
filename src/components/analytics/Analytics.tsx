@@ -1,14 +1,19 @@
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { ProcessedCommand } from '@/App'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import LanguageAnalytics from './LanguageAnalytics'
+import { ChartBar, Globe } from '@phosphor-icons/react'
 
 interface AnalyticsProps {
   commandHistory: ProcessedCommand[]
 }
 
 export default function Analytics({ commandHistory }: AnalyticsProps) {
+  const [activeTab, setActiveTab] = useState('overview')
+  
   const analytics = useMemo(() => {
     if (commandHistory.length === 0) {
       return {
@@ -84,7 +89,19 @@ export default function Analytics({ commandHistory }: AnalyticsProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <TabsList className="grid w-full max-w-md grid-cols-2 bg-card">
+        <TabsTrigger value="overview" className="gap-2">
+          <ChartBar size={18} weight="fill" />
+          Overview
+        </TabsTrigger>
+        <TabsTrigger value="language" className="gap-2">
+          <Globe size={18} weight="fill" />
+          Language & Accent
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="overview" className="space-y-6">
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card className="p-6 space-y-2">
           <p className="text-sm text-muted-foreground">Total Processed</p>
@@ -249,6 +266,11 @@ export default function Analytics({ commandHistory }: AnalyticsProps) {
           </div>
         </Card>
       </div>
-    </div>
+      </TabsContent>
+
+      <TabsContent value="language">
+        <LanguageAnalytics commandHistory={commandHistory} />
+      </TabsContent>
+    </Tabs>
   )
 }
