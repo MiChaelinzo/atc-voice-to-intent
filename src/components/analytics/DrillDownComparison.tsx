@@ -7,8 +7,18 @@ import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, L
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Funnel, X, ArrowsLeftRight, CheckCircle, WarningCircle, Target } from '@phosphor-icons/react'
+import { Funnel, X, ArrowsLeftRight, CheckCircle, WarningCircle, Target, DownloadSimple, FileCsv, FilePdf } from '@phosphor-icons/react'
 import { format, startOfDay, startOfHour, startOfWeek } from 'date-fns'
+import { exportToCSV, exportToPDF } from '@/lib/export-utils'
+import { toast } from 'sonner'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 interface DrillDownComparisonProps {
   commandHistory: ProcessedCommand[]
@@ -277,6 +287,55 @@ export default function DrillDownComparison({ commandHistory }: DrillDownCompari
 
   const hasActiveFilters = filters.accents.length > 0 || filters.confidenceThreshold !== null
 
+  const handleExportCSV = () => {
+    try {
+      exportToCSV({
+        filteredData,
+        detailedStats,
+        insights,
+        filters: {
+          accents: filters.accents,
+          timeWindow: filters.timeWindow,
+          groupBy: filters.groupBy,
+          confidenceThreshold: filters.confidenceThreshold
+        }
+      })
+      toast.success('CSV report exported successfully', {
+        description: 'Your drill-down analysis has been saved'
+      })
+    } catch (error) {
+      toast.error('Failed to export CSV', {
+        description: 'Please try again'
+      })
+    }
+  }
+
+  const handleExportPDF = () => {
+    try {
+      exportToPDF(
+        {
+          filteredData,
+          detailedStats,
+          insights,
+          filters: {
+            accents: filters.accents,
+            timeWindow: filters.timeWindow,
+            groupBy: filters.groupBy,
+            confidenceThreshold: filters.confidenceThreshold
+          }
+        },
+        timeSeriesData
+      )
+      toast.success('PDF report generated', {
+        description: 'Opening print dialog for your drill-down analysis'
+      })
+    } catch (error) {
+      toast.error('Failed to generate PDF', {
+        description: 'Please try again'
+      })
+    }
+  }
+
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
@@ -327,12 +386,37 @@ export default function DrillDownComparison({ commandHistory }: DrillDownCompari
             </div>
           </div>
           
-          {hasActiveFilters && (
-            <Button variant="outline" size="sm" onClick={clearFilters} className="gap-2">
-              <X size={14} />
-              Clear Filters
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {filteredData.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="default" className="gap-2">
+                    <DownloadSimple size={18} weight="fill" />
+                    Export Report
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuLabel>Export Format</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleExportCSV} className="gap-2">
+                    <FileCsv size={18} weight="fill" />
+                    Export as CSV
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleExportPDF} className="gap-2">
+                    <FilePdf size={18} weight="fill" />
+                    Export as PDF
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            
+            {hasActiveFilters && (
+              <Button variant="outline" size="sm" onClick={clearFilters} className="gap-2">
+                <X size={14} />
+                Clear Filters
+              </Button>
+            )}
+          </div>
         </div>
 
         <Separator />
