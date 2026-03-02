@@ -13,7 +13,8 @@ import {
   Gauge,
   Download,
   GraduationCap,
-  Users
+  Users,
+  Chats
 } from '@phosphor-icons/react'
 import VoiceInput from '@/components/voice/VoiceInput'
 import Analytics from '@/components/analytics/Analytics'
@@ -25,6 +26,7 @@ import PerformanceMonitor from '@/components/monitoring/PerformanceMonitor'
 import ExportCenter from '@/components/export/ExportCenter'
 import TrainingMode from '@/components/training/TrainingMode'
 import CollaborationHub from '@/components/collaboration/CollaborationHub'
+import ChatInterface from '@/components/chatbot/ChatInterface'
 import ThemeController from '@/components/background/ThemeController'
 import { useKV } from '@github/spark/hooks'
 
@@ -79,10 +81,14 @@ function App() {
 
       <main className="container mx-auto px-6 py-6 relative z-10">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-full grid-cols-10 bg-card">
+          <TabsList className="grid w-full max-w-full grid-cols-11 bg-card">
             <TabsTrigger value="voice" className="gap-2">
               <Microphone size={18} weight="fill" />
               Voice
+            </TabsTrigger>
+            <TabsTrigger value="chat" className="gap-2">
+              <Chats size={18} weight="fill" />
+              Chat
             </TabsTrigger>
             <TabsTrigger value="batch" className="gap-2">
               <Stack size={18} weight="fill" />
@@ -124,6 +130,10 @@ function App() {
 
           <TabsContent value="voice" className="mt-6">
             <VoiceInput onCommandProcessed={addToHistory} />
+          </TabsContent>
+
+          <TabsContent value="chat" className="mt-6">
+            <ChatInterface />
           </TabsContent>
 
           <TabsContent value="batch" className="mt-6">

@@ -89,6 +89,13 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 - **Progression**: Navigate to Training → View progress dashboard (overall progress %, accuracy rate, completed modules) → Filter modules by category or difficulty → Select module → Read ATC phraseology → Submit answer identifying command type and parameters → Receive instant feedback → View hints if needed → See correct answer with common mistakes → Track accuracy per module → Practice again or move to next module
 - **Success criteria**: Six training modules covering major command types, three difficulty levels with appropriate complexity, hint system to guide learning, answer validation with correctness checking, per-module accuracy tracking persisted between sessions, overall progress visualization, filtering by category and difficulty, detailed answer explanations with common mistakes, and ability to retry modules for improved scores
 
+### AI Chatbot Assistant
+- **Functionality**: Interactive AI-powered chatbot with text messaging, voice recording, and file upload capabilities (images, videos, documents). Supports drag-and-drop file uploads, voice message recording through browser microphone, real-time message streaming, and persistent chat history. Handles multiple file types including images (JPG, PNG, GIF), videos (MP4, WebM), and documents (PDF, DOC, TXT, JSON, CSV) with 10MB file size limit
+- **Purpose**: Provides on-demand expert assistance for ATC operations, ICAO phraseology questions, command structure explanations, system guidance, and file analysis. Acts as an intelligent knowledge base and interactive learning companion for aviation communications
+- **Trigger**: User navigates to Chat tab and begins conversation by typing message, recording voice, or uploading files
+- **Progression**: Navigate to Chat → View welcome message with assistant capabilities → Type question or upload files → Attach files via paperclip button or drag-drop → Record voice message via microphone button → Send message → Assistant processes with "Thinking..." indicator → Receive detailed AI-generated response → Continue conversation with context awareness → Clear chat history when needed → Messages persist between sessions
+- **Success criteria**: Real-time AI responses from GPT-4o with aviation expertise, successful voice recording and playback, file uploads with preview (images/videos visible inline), 10MB file size validation, attachment management with removal capability, persistent chat history using useKV, auto-scrolling to newest messages, keyboard shortcuts (Enter to send, Shift+Enter for new line), error handling with user-friendly toasts, and responsive mobile-friendly layout
+
 
 ## Edge Case Handling
 
