@@ -12,7 +12,8 @@ import {
   FunnelSimple,
   Gauge,
   Download,
-  GraduationCap
+  GraduationCap,
+  Users
 } from '@phosphor-icons/react'
 import VoiceInput from '@/components/voice/VoiceInput'
 import Analytics from '@/components/analytics/Analytics'
@@ -23,6 +24,7 @@ import AdvancedHistoryFilter from '@/components/history/AdvancedHistoryFilter'
 import PerformanceMonitor from '@/components/monitoring/PerformanceMonitor'
 import ExportCenter from '@/components/export/ExportCenter'
 import TrainingMode from '@/components/training/TrainingMode'
+import CollaborationHub from '@/components/collaboration/CollaborationHub'
 import { useKV } from '@github/spark/hooks'
 
 export interface ProcessedCommand {
@@ -75,7 +77,7 @@ function App() {
 
       <main className="container mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-full grid-cols-9 bg-card">
+          <TabsList className="grid w-full max-w-full grid-cols-10 bg-card">
             <TabsTrigger value="voice" className="gap-2">
               <Microphone size={18} weight="fill" />
               Voice
@@ -111,6 +113,10 @@ function App() {
             <TabsTrigger value="training" className="gap-2">
               <GraduationCap size={18} weight="fill" />
               Training
+            </TabsTrigger>
+            <TabsTrigger value="collab" className="gap-2">
+              <Users size={18} weight="fill" />
+              Collab
             </TabsTrigger>
           </TabsList>
 
@@ -148,6 +154,10 @@ function App() {
 
           <TabsContent value="training" className="mt-6">
             <TrainingMode />
+          </TabsContent>
+
+          <TabsContent value="collab" className="mt-6">
+            <CollaborationHub commandHistory={commandHistory} />
           </TabsContent>
         </Tabs>
       </main>
