@@ -5,7 +5,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { ProcessedCommand } from '@/App'
 import { useMemo, useState } from 'react'
 import LanguageAnalytics from './LanguageAnalytics'
-import { ChartBar, Globe } from '@phosphor-icons/react'
+import AccentPerformanceTrends from './AccentPerformanceTrends'
+import { ChartBar, Globe, TrendUp } from '@phosphor-icons/react'
 
 interface AnalyticsProps {
   commandHistory: ProcessedCommand[]
@@ -90,10 +91,14 @@ export default function Analytics({ commandHistory }: AnalyticsProps) {
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-      <TabsList className="grid w-full max-w-md grid-cols-2 bg-card">
+      <TabsList className="grid w-full max-w-2xl grid-cols-3 bg-card">
         <TabsTrigger value="overview" className="gap-2">
           <ChartBar size={18} weight="fill" />
           Overview
+        </TabsTrigger>
+        <TabsTrigger value="trends" className="gap-2">
+          <TrendUp size={18} weight="fill" />
+          Trends
         </TabsTrigger>
         <TabsTrigger value="language" className="gap-2">
           <Globe size={18} weight="fill" />
@@ -266,6 +271,10 @@ export default function Analytics({ commandHistory }: AnalyticsProps) {
           </div>
         </Card>
       </div>
+      </TabsContent>
+
+      <TabsContent value="trends">
+        <AccentPerformanceTrends commandHistory={commandHistory} />
       </TabsContent>
 
       <TabsContent value="language">
