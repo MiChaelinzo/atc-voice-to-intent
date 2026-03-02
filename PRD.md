@@ -13,11 +13,11 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 ## Essential Features
 
 ### Voice Input & Transcription
-- **Functionality**: Simulates real-time ATC voice communication processing with support for both VHF and HF channel characteristics
-- **Purpose**: Demonstrates the core speech-to-text capability with accent-agnostic recognition
-- **Trigger**: User selects communication channel type and initiates voice input simulation
-- **Progression**: Select channel (VHF/HF) → Input ATC communication → Real-time transcription appears → Confidence score displayed → Audio quality indicators shown
-- **Success criteria**: Transcription appears with appropriate latency simulation, confidence scores reflect channel quality, and ICAO phraseology is correctly captured
+- **Functionality**: Supports real-time ATC voice communication processing with both VHF and HF channel characteristics, multiple language selection, and accent-specific recognition profiles
+- **Purpose**: Demonstrates the core speech-to-text capability with accent-agnostic recognition across diverse languages and regional variations
+- **Trigger**: User selects language, accent profile, and communication channel type, then initiates voice input through recording or live speech-to-text
+- **Progression**: Select language/accent profile → Select channel (VHF/HF) → Choose input mode (recording/speech-to-text/simulate) → Input ATC communication → Real-time transcription appears → Confidence score displayed → Audio quality indicators shown
+- **Success criteria**: Transcription appears with appropriate language-specific processing, confidence scores reflect channel quality and accent detection, and ICAO phraseology is correctly captured across multiple languages
 
 ### Command & Intent Extraction
 - **Functionality**: Parses transcribed speech to identify ATC commands and extract structured intent (clearances, instructions, requests)
@@ -49,12 +49,15 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 
 ## Edge Case Handling
 
+- **Multiple Language Support** - System provides configuration for 15+ languages including English variants (US, UK, AU, IN, SG), Asian languages (Mandarin, Cantonese, Japanese, Korean), European languages (French, German, Spanish, Portuguese, Russian), and Arabic
+- **Accent Profile Management** - Detailed accent profiles with phonological optimizations and recognition challenges for each regional variant, including specific handling for common pronunciation variations
 - **Degraded Audio Quality** - System explicitly reports when audio quality falls below operational thresholds and adjusts confidence scoring accordingly
 - **Non-Standard Phraseology** - Flags deviations from ICAO standard phraseology and provides interpretation with reduced confidence
 - **Overlapping Speech** - Detects and flags communications with multiple simultaneous speakers
 - **Incomplete Transmissions** - Identifies and marks partial or interrupted communications
 - **High Background Noise** - Applies noise filtering and adjusts recognition parameters, with explicit quality warnings
 - **Ambiguous Commands** - Highlights multiple possible interpretations and requests clarification rather than forcing a single output
+- **Cross-Language Recognition** - Handles code-switching and mixed-language communications common in multilingual airspace
 
 ## Design Direction
 

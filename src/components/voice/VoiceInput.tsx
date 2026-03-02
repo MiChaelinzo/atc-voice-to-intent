@@ -11,9 +11,11 @@ import { Microphone, Radio, WarningCircle, CheckCircle, Target, Stop, Pause, Pla
 import { ProcessedCommand, ExtractedCommand } from '@/App'
 import Waveform from './Waveform'
 import CommandDisplay from './CommandDisplay'
+import LanguageAccentSelector from './LanguageAccentSelector'
 import { toast } from 'sonner'
 import { useAudioRecorder } from '@/hooks/use-audio-recorder'
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition'
+import { useKV } from '@github/spark/hooks'
 
 interface VoiceInputProps {
   onCommandProcessed: (command: ProcessedCommand) => void
@@ -148,6 +150,7 @@ export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
   const [currentTranscription, setCurrentTranscription] = useState<string>('')
   const [currentCommand, setCurrentCommand] = useState<ProcessedCommand | null>(null)
   const [progress, setProgress] = useState(0)
+  const [selectedLanguage = 'en-US'] = useKV<string>('atc-language-preference', 'en-US')
 
   const recorder = useAudioRecorder()
   const speech = useSpeechRecognition()
@@ -374,6 +377,8 @@ Return ONLY valid JSON with this structure:
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-6">
+        <LanguageAccentSelector disabled={recorder.isRecording || speech.isListening || isProcessing} />
+        
         <Card className="p-6 space-y-6">
           <div className="space-y-4">
             <div>
@@ -564,8 +569,8 @@ Return ONLY valid JSON with this structure:
                           setCurrentTranscription('')
                           setCurrentCommand(null)
                           speech.resetTranscript()
-                          speech.startListening()
-                          toast.success('Listening started - speak your ATC communication')
+                          speech.startListening(selectedLanguage)
+                          toast.success(`Listening started - ${selectedLanguage}`)
                         }}
                         className="w-full gap-2 h-12 text-base"
                         size="lg"

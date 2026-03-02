@@ -13,9 +13,11 @@ export interface UseSpeechRecognitionReturn {
   confidence: number
   isSupported: boolean
   error: string | null
-  startListening: () => void
+  currentLanguage: string
+  startListening: (language?: string) => void
   stopListening: () => void
   resetTranscript: () => void
+  setLanguage: (language: string) => void
 }
 
 interface SpeechRecognitionEvent {
@@ -65,6 +67,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
   const [confidence, setConfidence] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [isSupported, setIsSupported] = useState(false)
+  const [currentLanguage, setCurrentLanguage] = useState('en-US')
 
   const recognitionRef = useRef<ISpeechRecognition | null>(null)
 
@@ -77,7 +80,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
       
       recognition.continuous = true
       recognition.interimResults = true
-      recognition.lang = 'en-US'
+      recognition.lang = currentLanguage
       recognition.maxAlternatives = 1
 
       recognition.onstart = () => {
@@ -152,12 +155,17 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
         recognitionRef.current.abort()
       }
     }
-  }, [])
+  }, [currentLanguage])
 
-  const startListening = useCallback(() => {
+  const startListening = useCallback((language?: string) => {
     if (!recognitionRef.current) {
       setError('Speech recognition not initialized')
       return
+    }
+
+    if (language && language !== currentLanguage) {
+      recognitionRef.current.lang = language
+      setCurrentLanguage(language)
     }
 
     try {
@@ -170,7 +178,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
         setError('Failed to start speech recognition')
       }
     }
-  }, [])
+  }, [currentLanguage])
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current && isListening) {
@@ -185,6 +193,13 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     setError(null)
   }, [])
 
+  const setLanguage = useCallback((language: string) => {
+    if (recognitionRef.current) {
+      recognitionRef.current.lang = language
+      setCurrentLanguage(language)
+    }
+  }, [])
+
   return {
     isListening,
     transcript,
@@ -192,8 +207,10 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     confidence,
     isSupported,
     error,
+    currentLanguage,
     startListening,
     stopListening,
-    resetTranscript
+    resetTranscript,
+    setLanguage
   }
 }
