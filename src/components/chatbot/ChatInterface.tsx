@@ -16,11 +16,15 @@ import {
   X,
   SpinnerGap,
   Robot,
-  User as UserIcon
+  User as UserIcon,
+  Waveform,
+  Pause,
+  Play
 } from '@phosphor-icons/react'
 import { useKV } from '@github/spark/hooks'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { useSpeechRecognition } from '@/hooks/use-speech-recognition'
 
 export interface ChatMessage {
   id: string
@@ -47,11 +51,24 @@ export default function ChatInterface() {
   const [attachments, setAttachments] = useState<ChatAttachment[]>([])
   const [isUploading, setIsUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [voiceMode, setVoiceMode] = useState<'recording' | 'transcribing' | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const audioChunksRef = useRef<Blob[]>([])
+
+  const {
+    isListening,
+    transcript,
+    interimTranscript,
+    confidence,
+    isSupported,
+    error: speechError,
+    startListening,
+    stopListening,
+    resetTranscript
+  } = useSpeechRecognition()
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -61,6 +78,18 @@ export default function ChatInterface() {
       }
     }
   }, [messages])
+
+  useEffect(() => {
+    if (transcript && voiceMode === 'transcribing') {
+      setInput(transcript + (interimTranscript ? ' ' + interimTranscript : ''))
+    }
+  }, [transcript, interimTranscript, voiceMode])
+
+  useEffect(() => {
+    if (speechError) {
+      toast.error(speechError)
+    }
+  }, [speechError])
 
   const handleSend = async () => {
     if (!input.trim() && attachments.length === 0) return
@@ -125,6 +154,28 @@ Acknowledge the attachments and provide relevant assistance based on their messa
     }
   }
 
+  const startVoiceTranscription = () => {
+    if (!isSupported) {
+      toast.error('Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.')
+      return
+    }
+
+    resetTranscript()
+    setInput('')
+    setVoiceMode('transcribing')
+    startListening()
+    toast.info('Listening... Speak now')
+  }
+
+  const stopVoiceTranscription = () => {
+    stopListening()
+    setVoiceMode(null)
+    
+    if (transcript.trim()) {
+      toast.success(`Transcribed ${transcript.trim().split(' ').length} words`)
+    }
+  }
+
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -166,7 +217,8 @@ Acknowledge the attachments and provide relevant assistance based on their messa
 
       mediaRecorder.start()
       setIsRecording(true)
-      toast.info('Recording started...')
+      setVoiceMode('recording')
+      toast.info('Recording audio...')
     } catch (error) {
       toast.error('Failed to access microphone')
     }
@@ -176,6 +228,15 @@ Acknowledge the attachments and provide relevant assistance based on their messa
     if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop()
       setIsRecording(false)
+      setVoiceMode(null)
+    }
+  }
+
+  const toggleVoiceInput = () => {
+    if (voiceMode === 'transcribing') {
+      stopVoiceTranscription()
+    } else if (voiceMode === null) {
+      startVoiceTranscription()
     }
   }
 
@@ -281,7 +342,7 @@ Acknowledge the attachments and provide relevant assistance based on their messa
                   Start a conversation
                 </h4>
                 <p className="text-sm text-muted-foreground max-w-md">
-                  Ask questions about ATC procedures, command structures, ICAO phraseology, or get help analyzing voice communications. You can also upload files, images, or videos.
+                  Ask questions about ATC procedures, command structures, ICAO phraseology, or get help analyzing voice communications. Use speech-to-text for real-time transcription, record audio messages, or upload files, images, and videos.
                 </p>
               </div>
             )}
@@ -378,6 +439,33 @@ Acknowledge the attachments and provide relevant assistance based on their messa
         </ScrollArea>
 
         <div className="border-t border-border p-4 space-y-3">
+          {voiceMode === 'transcribing' && (
+            <div className="bg-accent/10 border border-accent/30 rounded-lg p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <Waveform size={18} weight="fill" className="text-accent animate-pulse" />
+                <span className="text-sm font-medium text-accent">Listening...</span>
+                <Badge variant="outline" className="ml-auto text-xs">
+                  {confidence > 0 ? `${Math.round(confidence * 100)}% confidence` : 'Waiting for speech'}
+                </Badge>
+              </div>
+              {(transcript || interimTranscript) && (
+                <div className="text-sm text-muted-foreground">
+                  <span className="font-medium">{transcript}</span>
+                  <span className="opacity-60 italic">{interimTranscript}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {isRecording && (
+            <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+                <span className="text-sm font-medium text-destructive">Recording audio message...</span>
+              </div>
+            </div>
+          )}
+
           {attachments.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {attachments.map((attachment) => (
@@ -432,14 +520,30 @@ Acknowledge the attachments and provide relevant assistance based on their messa
               <Paperclip size={20} />
             </Button>
 
-            <Button
-              variant={isRecording ? 'destructive' : 'outline'}
-              size="icon"
-              onClick={isRecording ? stopRecording : startRecording}
-              disabled={isUploading}
-            >
-              {isRecording ? <Stop size={20} weight="fill" /> : <Microphone size={20} />}
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant={voiceMode === 'transcribing' ? 'default' : 'outline'}
+                size="icon"
+                onClick={toggleVoiceInput}
+                disabled={isUploading || isRecording}
+                className={cn(
+                  voiceMode === 'transcribing' && 'animate-pulse bg-accent text-accent-foreground'
+                )}
+                title="Speech-to-text transcription"
+              >
+                {voiceMode === 'transcribing' ? <Waveform size={20} weight="fill" className="animate-pulse" /> : <Microphone size={20} />}
+              </Button>
+
+              <Button
+                variant={isRecording ? 'destructive' : 'outline'}
+                size="icon"
+                onClick={isRecording ? stopRecording : startRecording}
+                disabled={isUploading || voiceMode === 'transcribing'}
+                title="Record audio message"
+              >
+                {isRecording ? <Stop size={20} weight="fill" /> : <Microphone size={20} weight="fill" />}
+              </Button>
+            </div>
 
             <Textarea
               ref={textareaRef}
@@ -463,7 +567,7 @@ Acknowledge the attachments and provide relevant assistance based on their messa
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Press Enter to send, Shift+Enter for new line • Max 10MB per file
+            Press Enter to send, Shift+Enter for new line • <Waveform size={12} weight="fill" className="inline" /> for speech-to-text • <Microphone size={12} weight="fill" className="inline" /> for audio recording • Max 10MB per file
           </p>
         </div>
       </Card>
