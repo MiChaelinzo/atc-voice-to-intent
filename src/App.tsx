@@ -1,5 +1,97 @@
+import { useState } from 'react'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Card } from '@/components/ui/card'
+import { Toaster } from '@/components/ui/sonner'
+import { Microphone, ChartBar, ClockCounterClockwise, Airplane } from '@phosphor-icons/react'
+import VoiceInput from '@/components/voice/VoiceInput'
+import Analytics from '@/components/analytics/Analytics'
+import History from '@/components/history/History'
+import { useKV } from '@github/spark/hooks'
+
+export interface ProcessedCommand {
+  id: string
+  timestamp: number
+  channelType: 'VHF' | 'HF'
+  accent: string
+  transcription: string
+  confidence: number
+  audioQuality: number
+  commands: ExtractedCommand[]
+  flagged: boolean
+}
+
+export interface ExtractedCommand {
+  type: string
+  parameters: Record<string, any>
+  confidence: number
+  rawText: string
+}
+
 function App() {
-    return <div></div>
+  const [activeTab, setActiveTab] = useState('voice')
+  const [commandHistory = [], setCommandHistory] = useKV<ProcessedCommand[]>('atc-command-history', [])
+
+  const addToHistory = (command: ProcessedCommand) => {
+    setCommandHistory((current = []) => [command, ...current].slice(0, 100))
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Toaster />
+      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Airplane size={28} weight="bold" className="text-accent" />
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">AIR Lab ATC</h1>
+                <p className="text-xs text-muted-foreground">Voice Command Recognition & Translation</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-6 py-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-3 bg-card">
+            <TabsTrigger value="voice" className="gap-2">
+              <Microphone size={18} weight="fill" />
+              Voice Input
+            </TabsTrigger>
+            <TabsTrigger value="analytics" className="gap-2">
+              <ChartBar size={18} weight="fill" />
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger value="history" className="gap-2">
+              <ClockCounterClockwise size={18} weight="fill" />
+              History
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="voice" className="mt-6">
+            <VoiceInput onCommandProcessed={addToHistory} />
+          </TabsContent>
+
+          <TabsContent value="analytics" className="mt-6">
+            <Analytics commandHistory={commandHistory} />
+          </TabsContent>
+
+          <TabsContent value="history" className="mt-6">
+            <History commandHistory={commandHistory} />
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      <footer className="border-t border-border mt-12 py-6">
+        <div className="container mx-auto px-6">
+          <p className="text-xs text-muted-foreground text-center">
+            Proof-of-Concept Demonstration • Phase 1 Prototype • Not for Operational Use
+          </p>
+        </div>
+      </footer>
+    </div>
+  )
 }
 
 export default App

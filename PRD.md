@@ -1,0 +1,150 @@
+# AIR Lab - ATC Voice Command Recognition & Translation Platform
+
+A proof-of-concept demonstration platform for accent-agnostic voice recognition and command translation in Air Traffic Control environments, showcasing the transformation of voice communications into structured, actionable data.
+
+**Experience Qualities**:
+1. **Precise** - Every command interpretation is presented with clear confidence scoring and uncertainty flagging, reflecting the zero-tolerance approach required in safety-critical ATC operations
+2. **Technical** - The interface prioritizes data density, operational clarity, and professional presentation suitable for aviation domain experts and technical stakeholders
+3. **Transparent** - All recognition processes, confidence levels, and extracted intents are fully visible, supporting explainability and trust in AI-driven decision support
+
+**Complexity Level**: Complex Application (advanced functionality, likely with multiple views)
+This is a sophisticated domain-specific application that demonstrates multi-stage AI processing: speech recognition, phraseology parsing, intent extraction, and structured command translation. It requires multiple interconnected views (voice input, real-time transcription, command extraction, analytics dashboard) and manages complex state including audio processing, confidence scoring, command history, and performance metrics.
+
+## Essential Features
+
+### Voice Input & Transcription
+- **Functionality**: Simulates real-time ATC voice communication processing with support for both VHF and HF channel characteristics
+- **Purpose**: Demonstrates the core speech-to-text capability with accent-agnostic recognition
+- **Trigger**: User selects communication channel type and initiates voice input simulation
+- **Progression**: Select channel (VHF/HF) → Input ATC communication → Real-time transcription appears → Confidence score displayed → Audio quality indicators shown
+- **Success criteria**: Transcription appears with appropriate latency simulation, confidence scores reflect channel quality, and ICAO phraseology is correctly captured
+
+### Command & Intent Extraction
+- **Functionality**: Parses transcribed speech to identify ATC commands and extract structured intent (clearances, instructions, requests)
+- **Purpose**: Demonstrates the transformation of natural language into machine-readable ATM data structures
+- **Trigger**: Transcription completion triggers automatic intent extraction
+- **Progression**: Transcription complete → NLP parsing initiated → Command type identified → Parameters extracted → Structured data output generated → Confidence scoring applied
+- **Success criteria**: Commands are correctly categorized (altitude clearance, heading instruction, frequency change, etc.), all parameters are extracted with appropriate data types, and low-confidence elements are flagged
+
+### Confidence Scoring & Uncertainty Handling
+- **Functionality**: Provides granular confidence metrics for every aspect of recognition and interpretation
+- **Purpose**: Ensures false positives are minimized and ambiguous inputs are explicitly flagged rather than forced
+- **Trigger**: Applied automatically to all transcription and extraction processes
+- **Progression**: Recognition complete → Confidence calculated → Threshold evaluation → High-confidence displayed normally → Low-confidence flagged with warning → Ambiguous sections highlighted
+- **Success criteria**: Clear visual distinction between confidence levels, explicit warnings for sub-threshold interpretations, and user ability to review flagged sections
+
+### Performance Analytics Dashboard
+- **Functionality**: Displays aggregate metrics across processed communications including accuracy by channel type, accent handling, and command type distribution
+- **Purpose**: Demonstrates system performance validation and supports evaluation against technical benchmarks
+- **Trigger**: Accessible via navigation, updates with each processed communication
+- **Progression**: Navigate to analytics → View performance metrics → Filter by channel/accent/command type → Examine confidence distribution → Review error patterns
+- **Success criteria**: Clear visualization of key performance indicators, ability to track progress toward 70% accuracy benchmark, and identification of challenging scenarios
+
+### Command History & Replay
+- **Functionality**: Maintains searchable log of all processed communications with ability to review transcriptions and extracted intents
+- **Purpose**: Supports analysis, training dataset creation, and system behavior evaluation
+- **Trigger**: Automatic logging of all processed inputs, user-initiated search and replay
+- **Progression**: Communication processed → Logged with timestamp → User searches history → Selects entry → Reviews full transcription and extraction → Examines confidence scores
+- **Success criteria**: Complete audit trail of all processing, searchable by multiple criteria, and ability to export for analysis
+
+## Edge Case Handling
+
+- **Degraded Audio Quality** - System explicitly reports when audio quality falls below operational thresholds and adjusts confidence scoring accordingly
+- **Non-Standard Phraseology** - Flags deviations from ICAO standard phraseology and provides interpretation with reduced confidence
+- **Overlapping Speech** - Detects and flags communications with multiple simultaneous speakers
+- **Incomplete Transmissions** - Identifies and marks partial or interrupted communications
+- **High Background Noise** - Applies noise filtering and adjusts recognition parameters, with explicit quality warnings
+- **Ambiguous Commands** - Highlights multiple possible interpretations and requests clarification rather than forcing a single output
+
+## Design Direction
+
+The design should evoke the precision, reliability, and technical sophistication of aviation systems. It must feel like a professional aviation tool—confident, data-dense, and purpose-built for experts. The aesthetic should balance high-tech modernity with operational clarity, avoiding consumer-friendly softness in favor of authoritative technical presence. Users should immediately recognize this as a serious, safety-critical system designed for aviation professionals.
+
+## Color Selection
+
+The color scheme draws inspiration from aviation displays, radar systems, and technical cockpit interfaces—emphasizing clarity, hierarchy, and operational focus.
+
+- **Primary Color**: `oklch(0.35 0.15 240)` - Deep aviation blue that communicates authority, precision, and technical competence, reminiscent of radar displays and flight deck systems
+- **Secondary Colors**: 
+  - `oklch(0.25 0.08 240)` - Darker blue for surfaces and containers
+  - `oklch(0.20 0.05 240)` - Near-black blue for background, providing depth and focus
+- **Accent Color**: `oklch(0.75 0.20 140)` - Bright technical green for high-confidence indicators, successful operations, and active states (inspired by aviation "go" signals and radar returns)
+- **Warning/Caution Colors**:
+  - `oklch(0.70 0.20 50)` - Amber for medium confidence and caution states
+  - `oklch(0.60 0.22 30)` - Red-orange for low confidence and critical warnings
+- **Foreground/Background Pairings**:
+  - Background `oklch(0.20 0.05 240)`: Foreground `oklch(0.95 0.02 240)` - Ratio 15.8:1 ✓
+  - Primary `oklch(0.35 0.15 240)`: Foreground `oklch(0.98 0.01 240)` - Ratio 8.2:1 ✓
+  - Accent `oklch(0.75 0.20 140)`: Background `oklch(0.20 0.05 240)` - Ratio 8.5:1 ✓
+  - Amber `oklch(0.70 0.20 50)`: Background `oklch(0.20 0.05 240)` - Ratio 7.1:1 ✓
+  - Warning `oklch(0.60 0.22 30)`: Foreground `oklch(0.98 0.01 240)` - Ratio 5.8:1 ✓
+
+## Font Selection
+
+Typography should convey technical precision and operational clarity, balancing modern aviation system aesthetics with excellent readability for dense data displays.
+
+- **Primary Font**: Space Grotesk - A geometric sans-serif with technical character and excellent legibility, suitable for headings, labels, and command displays
+- **Data/Monospace Font**: JetBrains Mono - A developer-grade monospace font for structured data, transcriptions, and technical readouts
+
+**Typographic Hierarchy**:
+- H1 (Section Headers): Space Grotesk Bold / 24px / -0.02em letter spacing / 1.2 line height
+- H2 (Subsection Headers): Space Grotesk SemiBold / 18px / -0.01em letter spacing / 1.3 line height
+- H3 (Card Titles): Space Grotesk Medium / 16px / normal letter spacing / 1.4 line height
+- Body (UI Labels): Space Grotesk Regular / 14px / normal letter spacing / 1.5 line height
+- Small (Metadata): Space Grotesk Regular / 12px / normal letter spacing / 1.5 line height
+- Monospace (Data): JetBrains Mono Regular / 13px / normal letter spacing / 1.6 line height
+- Command Output: JetBrains Mono Medium / 14px / 0.01em letter spacing / 1.5 line height
+
+## Animations
+
+Animations should be purposeful and technical, reflecting the precision of aviation systems—avoid playful or decorative motion. Confidence indicators should pulse subtly when processing. Command cards should slide in with authority when extracted. Transitions between views should be swift and decisive (200-250ms) rather than leisurely. Loading states should use linear progress indicators reminiscent of radar sweeps. Error states should draw attention through subtle border highlighting and color shifts rather than dramatic motion.
+
+## Component Selection
+
+- **Components**: 
+  - **Card** - For transcription display, extracted command output, and metrics panels (with custom border treatment using accent colors)
+  - **Badge** - For confidence scores, command types, and channel indicators (custom colored variants)
+  - **Tabs** - For switching between Voice Input, Analytics, and History views
+  - **Progress** - For real-time transcription progress and confidence visualization
+  - **Separator** - For dividing sections within dense data displays
+  - **Button** - For primary actions (Start Recording, Process Command) with variant="default" for primary and variant="outline" for secondary
+  - **ScrollArea** - For command history and long transcription displays
+  - **Table** - For structured command parameter display and analytics metrics
+  - **Alert** - For confidence warnings and system notifications (custom colored for warning levels)
+  - **Select** - For channel type selection (VHF/HF) and accent simulation options
+  
+- **Customizations**: 
+  - Custom confidence visualization component combining Progress with color-coded segments
+  - Real-time waveform display using canvas for audio input visualization
+  - Command structure tree component for displaying hierarchical intent extraction
+  - Radar-inspired circular performance metric displays using SVG
+  
+- **States**: 
+  - Buttons: Default with subtle blue gradient, hover with brightness increase, active with scale(0.98), disabled with 50% opacity
+  - Inputs: Default with border-input, focus with ring-accent and border-accent, error state with border-destructive
+  - Cards: Default with subtle border, hover with border-accent/50 for interactive cards, selected with border-accent
+  - Badges: Confidence-based coloring (high=accent, medium=amber, low=warning), with subtle background tint
+  
+- **Icon Selection**: 
+  - Microphone/WaveformIcon for voice input
+  - CheckCircle for high confidence
+  - WarningCircle/WarningOctagon for medium/low confidence
+  - Radio for channel indicators
+  - ChartBar/ChartLine for analytics
+  - ClockCounterClockwise for history
+  - Airplane/AirplaneTilt for aviation context
+  - Target for command targeting
+  
+- **Spacing**: 
+  - Card padding: p-6 for main content, p-4 for compact panels
+  - Section gaps: gap-6 for major sections, gap-4 for related groups, gap-2 for inline elements
+  - Grid layouts: grid gap-4 for card grids
+  - Stack spacing: space-y-4 for form elements, space-y-2 for compact lists
+  
+- **Mobile**: 
+  - Single-column layout with full-width cards below 768px
+  - Tab navigation converts to full-width stacked buttons
+  - Confidence visualizations stack vertically on mobile
+  - Table displays convert to card-based layouts with key data prioritized
+  - Analytics charts resize to full width with adjusted aspect ratios
+  - Command history items expand to show full details on tap rather than hover
