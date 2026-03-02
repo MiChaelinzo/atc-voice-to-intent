@@ -7,12 +7,13 @@ import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { Microphone, Radio, WarningCircle, CheckCircle, Target, Stop, Pause, Play, Trash } from '@phosphor-icons/react'
+import { Microphone, Radio, WarningCircle, CheckCircle, Target, Stop, Pause, Play, Trash, Info } from '@phosphor-icons/react'
 import { ProcessedCommand, ExtractedCommand } from '@/App'
 import Waveform from './Waveform'
 import CommandDisplay from './CommandDisplay'
 import { toast } from 'sonner'
 import { useAudioRecorder } from '@/hooks/use-audio-recorder'
+import { useSpeechRecognition } from '@/hooks/use-speech-recognition'
 
 interface VoiceInputProps {
   onCommandProcessed: (command: ProcessedCommand) => void
@@ -141,7 +142,7 @@ const SAMPLE_TRANSCRIPTIONS = {
 }
 
 export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
-  const [mode, setMode] = useState<'live' | 'simulate'>('live')
+  const [mode, setMode] = useState<'live' | 'simulate' | 'speech'>('live')
   const [channelType, setChannelType] = useState<'VHF' | 'HF'>('VHF')
   const [isProcessing, setIsProcessing] = useState(false)
   const [currentTranscription, setCurrentTranscription] = useState<string>('')
@@ -149,6 +150,7 @@ export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
   const [progress, setProgress] = useState(0)
 
   const recorder = useAudioRecorder()
+  const speech = useSpeechRecognition()
 
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60)
@@ -161,6 +163,12 @@ export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
       toast.error(recorder.error)
     }
   }, [recorder.error])
+
+  useEffect(() => {
+    if (speech.error) {
+      toast.error(speech.error)
+    }
+  }, [speech.error])
 
   const handleStartRecording = async () => {
     setCurrentTranscription('')
@@ -224,6 +232,101 @@ export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
     }
   }
 
+  const processSpeechTranscript = async () => {
+    if (!speech.transcript || speech.transcript.trim().length === 0) {
+      toast.error('No speech transcript available')
+      return
+    }
+
+    speech.stopListening()
+    setIsProcessing(true)
+    setProgress(0)
+    setCurrentCommand(null)
+
+    const transcriptText = speech.transcript.trim()
+    setCurrentTranscription(transcriptText)
+
+    toast.info(`Processing ${channelType} communication...`)
+
+    for (let i = 0; i <= 50; i += 5) {
+      setProgress(i)
+      await new Promise(resolve => setTimeout(resolve, 40))
+    }
+
+    try {
+      const promptText = `You are an expert Air Traffic Control (ATC) communication analyst. Analyze the following ATC voice communication transcript and extract structured command data.
+
+Transcript: "${transcriptText}"
+Channel Type: ${channelType}
+
+Your task:
+1. Identify the accent/nationality of the speaker (e.g., British, American, Australian, Indian, Cantonese, Malaysian, Middle Eastern, etc.)
+2. Extract all ATC commands from the transcript
+3. For each command, determine:
+   - Command type (ALTITUDE_CLEARANCE, ALTITUDE_REPORT, HEADING_INSTRUCTION, RADAR_CONTACT, POSITION_REPORT, FREQUENCY_CHANGE, ACKNOWLEDGMENT, ALTITUDE_REQUEST, etc.)
+   - Relevant parameters (callsign, flight level, heading, position, frequency, etc.)
+   - Confidence score (0.0 to 1.0) based on clarity and completeness
+   - The raw text that corresponds to this command
+
+4. Assess overall transcription confidence (0.0 to 1.0)
+5. Assess audio quality (0.0 to 1.0) - estimate based on the channel type: VHF typically 0.85-0.95, HF typically 0.55-0.75
+
+Return ONLY valid JSON with this structure:
+{
+  "accent": "accent/nationality",
+  "confidence": 0.XX,
+  "audioQuality": 0.XX,
+  "commands": [
+    {
+      "type": "COMMAND_TYPE",
+      "parameters": {"key": "value"},
+      "confidence": 0.XX,
+      "rawText": "relevant portion of transcript"
+    }
+  ]
+}`
+
+      const response = await window.spark.llm(promptText, 'gpt-4o', true)
+      const parsed = JSON.parse(response)
+
+      setProgress(75)
+      await new Promise(resolve => setTimeout(resolve, 200))
+
+      const processedCommand: ProcessedCommand = {
+        id: `cmd-${Date.now()}`,
+        timestamp: Date.now(),
+        channelType,
+        accent: parsed.accent || 'Unknown',
+        transcription: transcriptText,
+        confidence: parsed.confidence || 0.5,
+        audioQuality: parsed.audioQuality || (channelType === 'VHF' ? 0.9 : 0.65),
+        commands: parsed.commands || [],
+        flagged: (parsed.confidence || 0.5) < 0.75 || (parsed.audioQuality || 0.5) < 0.70
+      }
+
+      setCurrentCommand(processedCommand)
+      onCommandProcessed(processedCommand)
+      setProgress(100)
+      
+      await new Promise(resolve => setTimeout(resolve, 200))
+      setIsProcessing(false)
+
+      if (processedCommand.flagged) {
+        toast.warning('Low confidence detection - review required')
+      } else {
+        toast.success('Command processed successfully')
+      }
+
+      speech.resetTranscript()
+
+    } catch (error) {
+      console.error('Failed to process speech:', error)
+      toast.error('Failed to process speech transcript')
+      setIsProcessing(false)
+      setProgress(0)
+    }
+  }
+
   const simulateProcessing = async () => {
     setIsProcessing(true)
     setProgress(0)
@@ -278,9 +381,10 @@ export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
               <p className="text-sm text-muted-foreground">Configure recording and channel settings</p>
             </div>
 
-            <Tabs value={mode} onValueChange={(v) => setMode(v as 'live' | 'simulate')}>
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="live">Live Recording</TabsTrigger>
+            <Tabs value={mode} onValueChange={(v) => setMode(v as 'live' | 'simulate' | 'speech')}>
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="live">Recording</TabsTrigger>
+                <TabsTrigger value="speech">Speech-to-Text</TabsTrigger>
                 <TabsTrigger value="simulate">Simulate</TabsTrigger>
               </TabsList>
 
@@ -410,6 +514,126 @@ export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
                 )}
               </TabsContent>
 
+              <TabsContent value="speech" className="space-y-4 mt-4">
+                {!speech.isSupported && (
+                  <Alert className="border-destructive bg-destructive/10">
+                    <WarningCircle size={18} weight="fill" className="text-destructive" />
+                    <AlertDescription className="text-sm">
+                      Web Speech API is not supported in this browser. Please use Chrome, Edge, or Safari for real-time speech-to-text functionality.
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {speech.isSupported && (
+                  <>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Channel Type</label>
+                      <Select value={channelType} onValueChange={(v) => setChannelType(v as 'VHF' | 'HF')} disabled={speech.isListening || isProcessing}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="VHF">
+                            <div className="flex items-center gap-2">
+                              <Radio size={16} weight="fill" />
+                              VHF - Very High Frequency
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="HF">
+                            <div className="flex items-center gap-2">
+                              <Radio size={16} weight="fill" />
+                              HF - High Frequency (Oceanic)
+                            </div>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <Alert className="bg-card border-border">
+                      <Info size={18} weight="fill" />
+                      <AlertDescription className="text-xs">
+                        Real-time speech recognition using Web Speech API. Speak clearly and use standard ATC phraseology. Click "Process" when done speaking.
+                      </AlertDescription>
+                    </Alert>
+
+                    <Separator />
+
+                    {!speech.isListening && !isProcessing && (
+                      <Button 
+                        onClick={() => {
+                          setCurrentTranscription('')
+                          setCurrentCommand(null)
+                          speech.resetTranscript()
+                          speech.startListening()
+                          toast.success('Listening started - speak your ATC communication')
+                        }}
+                        className="w-full gap-2 h-12 text-base"
+                        size="lg"
+                      >
+                        <Microphone size={20} weight="fill" />
+                        Start Listening
+                      </Button>
+                    )}
+
+                    {speech.isListening && (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between p-4 bg-accent/10 border border-accent rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <div className="w-3 h-3 rounded-full bg-accent animate-pulse" />
+                            <div>
+                              <p className="text-sm font-medium">Listening</p>
+                              <p className="text-xs text-muted-foreground">Web Speech API Active</p>
+                            </div>
+                          </div>
+                          <Button 
+                            size="sm" 
+                            variant="destructive"
+                            onClick={() => {
+                              speech.stopListening()
+                              toast.info('Listening stopped')
+                            }}
+                          >
+                            <Stop size={16} weight="fill" />
+                          </Button>
+                        </div>
+
+                        {(speech.transcript || speech.interimTranscript) && (
+                          <div className="p-4 bg-muted/30 border border-border rounded-lg">
+                            <p className="text-xs text-muted-foreground mb-2">Live Transcript:</p>
+                            <p className="font-mono text-sm leading-relaxed">
+                              {speech.transcript}
+                              <span className="text-muted-foreground italic">{speech.interimTranscript}</span>
+                            </p>
+                          </div>
+                        )}
+
+                        {speech.transcript && (
+                          <Button 
+                            onClick={processSpeechTranscript}
+                            disabled={isProcessing}
+                            className="w-full gap-2"
+                            size="lg"
+                          >
+                            <Target size={20} weight="fill" />
+                            Process Transcript
+                          </Button>
+                        )}
+                      </div>
+                    )}
+
+                    {isProcessing && (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Processing</span>
+                          <span className="font-mono font-medium">{progress}%</span>
+                        </div>
+                        <Progress value={progress} className="h-2" />
+                      </div>
+                    )}
+                  </>
+                )}
+              </TabsContent>
+
               <TabsContent value="simulate" className="space-y-4 mt-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Channel Type</label>
@@ -470,7 +694,7 @@ export default function VoiceInput({ onCommandProcessed }: VoiceInputProps) {
         </Card>
 
         <Waveform 
-          isActive={recorder.isRecording || isProcessing} 
+          isActive={recorder.isRecording || speech.isListening || isProcessing} 
           channelType={channelType}
           audioLevel={recorder.audioLevel}
         />
