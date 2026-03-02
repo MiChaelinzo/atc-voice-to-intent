@@ -7,7 +7,8 @@ import { useMemo, useState } from 'react'
 import LanguageAnalytics from './LanguageAnalytics'
 import AccentPerformanceTrends from './AccentPerformanceTrends'
 import ChannelComparison from './ChannelComparison'
-import { ChartBar, Globe, TrendUp, ArrowsLeftRight } from '@phosphor-icons/react'
+import DrillDownComparison from './DrillDownComparison'
+import { ChartBar, Globe, TrendUp, ArrowsLeftRight, Funnel } from '@phosphor-icons/react'
 
 interface AnalyticsProps {
   commandHistory: ProcessedCommand[]
@@ -92,7 +93,7 @@ export default function Analytics({ commandHistory }: AnalyticsProps) {
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-      <TabsList className="grid w-full max-w-3xl grid-cols-4 bg-card">
+      <TabsList className="grid w-full max-w-4xl grid-cols-5 bg-card">
         <TabsTrigger value="overview" className="gap-2">
           <ChartBar size={18} weight="fill" />
           Overview
@@ -100,6 +101,10 @@ export default function Analytics({ commandHistory }: AnalyticsProps) {
         <TabsTrigger value="comparison" className="gap-2">
           <ArrowsLeftRight size={18} weight="fill" />
           VHF vs HF
+        </TabsTrigger>
+        <TabsTrigger value="drilldown" className="gap-2">
+          <Funnel size={18} weight="fill" />
+          Drill-Down
         </TabsTrigger>
         <TabsTrigger value="trends" className="gap-2">
           <TrendUp size={18} weight="fill" />
@@ -280,6 +285,10 @@ export default function Analytics({ commandHistory }: AnalyticsProps) {
 
       <TabsContent value="comparison" className="mt-6">
         <ChannelComparison commandHistory={commandHistory} />
+      </TabsContent>
+
+      <TabsContent value="drilldown" className="mt-6">
+        <DrillDownComparison commandHistory={commandHistory} />
       </TabsContent>
 
       <TabsContent value="trends">
