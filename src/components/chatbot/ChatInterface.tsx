@@ -19,12 +19,14 @@ import {
   User as UserIcon,
   Waveform,
   Pause,
-  Play
+  Play,
+  Globe
 } from '@phosphor-icons/react'
 import { useKV } from '@github/spark/hooks'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition'
+import { SUPPORTED_LANGUAGES } from '@/components/voice/LanguageAccentSelector'
 
 export interface ChatMessage {
   id: string
@@ -52,6 +54,7 @@ export default function ChatInterface() {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
   const [voiceMode, setVoiceMode] = useState<'recording' | 'transcribing' | null>(null)
+  const [selectedLanguage = 'en-US'] = useKV<string>('atc-language-preference', 'en-US')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -163,8 +166,8 @@ Acknowledge the attachments and provide relevant assistance based on their messa
     resetTranscript()
     setInput('')
     setVoiceMode('transcribing')
-    startListening()
-    toast.info('Listening... Speak now')
+    startListening(selectedLanguage)
+    toast.info(`Listening in ${selectedLanguage}...`)
   }
 
   const stopVoiceTranscription = () => {
@@ -310,6 +313,8 @@ Acknowledge the attachments and provide relevant assistance based on their messa
     toast.success('Chat cleared')
   }
 
+  const currentLanguageInfo = SUPPORTED_LANGUAGES.find(l => l.code === selectedLanguage)
+
   return (
     <div className="flex flex-col h-[calc(100vh-12rem)] max-h-[800px]">
       <Card className="flex-1 flex flex-col overflow-hidden aerospace-card">
@@ -320,7 +325,18 @@ Acknowledge the attachments and provide relevant assistance based on their messa
             </div>
             <div>
               <h3 className="font-semibold">ATC Assistant</h3>
-              <p className="text-xs text-muted-foreground">Ask me anything about ATC operations</p>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span>Ask me anything about ATC operations</span>
+                {currentLanguageInfo && (
+                  <>
+                    <span>•</span>
+                    <div className="flex items-center gap-1">
+                      <Globe size={12} weight="fill" />
+                      <span>{currentLanguageInfo.name}</span>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
           <Button 
