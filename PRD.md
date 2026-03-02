@@ -47,6 +47,27 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 - **Progression**: Communication processed → Logged with timestamp → User searches history → Selects entry → Reviews full transcription and extraction → Examines confidence scores
 - **Success criteria**: Complete audit trail of all processing, searchable by multiple criteria, and ability to export for analysis
 
+### Batch Processing
+- **Functionality**: Upload and process multiple audio files simultaneously with queue management and progress tracking
+- **Purpose**: Enables efficient processing of large audio datasets for training, validation, and bulk analysis
+- **Trigger**: User uploads multiple audio files and initiates batch processing
+- **Progression**: Select channel type → Upload audio files → Files queued → Process batch (with pause/resume) → View results → Export processed data
+- **Success criteria**: Handles multiple files efficiently, shows individual file progress, allows pause/resume, displays batch statistics, and integrates results into command history
+
+### Advanced Filtering & Search
+- **Functionality**: Multi-criteria filtering of command history with text search, channel type, accent, confidence levels, command types, and quality flags
+- **Purpose**: Enables rapid identification of specific communications for review, analysis, or quality assurance workflows
+- **Trigger**: User accesses search interface and applies filter criteria
+- **Progression**: Navigate to search → Set filter criteria → View filtered results → Export filtered data as CSV/JSON
+- **Success criteria**: Real-time filtering, multiple simultaneous filters, export capability, and clear indication of active filters and result counts
+
+### Quality Assurance Workflow
+- **Functionality**: Dedicated review queue for flagged communications with approve/reject/correct actions, notes, and correction tracking
+- **Purpose**: Ensures data quality by enabling systematic review of low-confidence communications and creation of corrected training data
+- **Trigger**: Flagged communications automatically enter QA queue, reviewers access QA dashboard
+- **Progression**: Navigate to QA → Review flagged communication → Approve as-is, Correct transcription, or Reject → Add notes → Submit review → Move to next → View review history
+- **Success criteria**: Clear review queue management, ability to correct transcriptions, comprehensive review statistics, and audit trail of all QA actions
+
 ## Edge Case Handling
 
 - **Multiple Language Support** - System provides configuration for 15+ languages including English variants (US, UK, AU, IN, SG), Asian languages (Mandarin, Cantonese, Japanese, Korean), European languages (French, German, Spanish, Portuguese, Russian), and Arabic

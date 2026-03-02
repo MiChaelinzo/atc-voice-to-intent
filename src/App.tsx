@@ -2,10 +2,21 @@ import { useState } from 'react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Card } from '@/components/ui/card'
 import { Toaster } from '@/components/ui/sonner'
-import { Microphone, ChartBar, ClockCounterClockwise, Airplane } from '@phosphor-icons/react'
+import { 
+  Microphone, 
+  ChartBar, 
+  ClockCounterClockwise, 
+  Airplane, 
+  Stack, 
+  CheckSquareOffset, 
+  FunnelSimple 
+} from '@phosphor-icons/react'
 import VoiceInput from '@/components/voice/VoiceInput'
 import Analytics from '@/components/analytics/Analytics'
 import History from '@/components/history/History'
+import BatchProcessor from '@/components/batch/BatchProcessor'
+import QualityAssurance from '@/components/qa/QualityAssurance'
+import AdvancedHistoryFilter from '@/components/history/AdvancedHistoryFilter'
 import { useKV } from '@github/spark/hooks'
 
 export interface ProcessedCommand {
@@ -35,6 +46,10 @@ function App() {
     setCommandHistory((current = []) => [command, ...current].slice(0, 100))
   }
 
+  const addBatchToHistory = (commands: ProcessedCommand[]) => {
+    setCommandHistory((current = []) => [...commands, ...current].slice(0, 100))
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Toaster />
@@ -54,10 +69,14 @@ function App() {
 
       <main className="container mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-md grid-cols-3 bg-card">
+          <TabsList className="grid w-full max-w-3xl grid-cols-6 bg-card">
             <TabsTrigger value="voice" className="gap-2">
               <Microphone size={18} weight="fill" />
-              Voice Input
+              Voice
+            </TabsTrigger>
+            <TabsTrigger value="batch" className="gap-2">
+              <Stack size={18} weight="fill" />
+              Batch
             </TabsTrigger>
             <TabsTrigger value="analytics" className="gap-2">
               <ChartBar size={18} weight="fill" />
@@ -67,10 +86,22 @@ function App() {
               <ClockCounterClockwise size={18} weight="fill" />
               History
             </TabsTrigger>
+            <TabsTrigger value="search" className="gap-2">
+              <FunnelSimple size={18} weight="fill" />
+              Search
+            </TabsTrigger>
+            <TabsTrigger value="qa" className="gap-2">
+              <CheckSquareOffset size={18} weight="fill" />
+              QA
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="voice" className="mt-6">
             <VoiceInput onCommandProcessed={addToHistory} />
+          </TabsContent>
+
+          <TabsContent value="batch" className="mt-6">
+            <BatchProcessor onBatchComplete={addBatchToHistory} />
           </TabsContent>
 
           <TabsContent value="analytics" className="mt-6">
@@ -79,6 +110,14 @@ function App() {
 
           <TabsContent value="history" className="mt-6">
             <History commandHistory={commandHistory} />
+          </TabsContent>
+
+          <TabsContent value="search" className="mt-6">
+            <AdvancedHistoryFilter commandHistory={commandHistory} />
+          </TabsContent>
+
+          <TabsContent value="qa" className="mt-6">
+            <QualityAssurance commandHistory={commandHistory} />
           </TabsContent>
         </Tabs>
       </main>
