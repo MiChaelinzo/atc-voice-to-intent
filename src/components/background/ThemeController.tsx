@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Eye, EyeSlash } from '@phosphor-icons/react'
-import AerospaceBackground from './AerospaceBackground'
-import MouseTrail from './MouseTrail'
+import AerospaceBackground from '@/components/background/AerospaceBackground'
+import MouseTrail from '@/components/background/MouseTrail'
 
 export default function ThemeController() {
   const [effectsEnabled, setEffectsEnabled] = useState(true)
