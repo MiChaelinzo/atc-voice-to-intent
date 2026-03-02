@@ -9,7 +9,8 @@ import {
   Airplane, 
   Stack, 
   CheckSquareOffset, 
-  FunnelSimple 
+  FunnelSimple,
+  Gauge
 } from '@phosphor-icons/react'
 import VoiceInput from '@/components/voice/VoiceInput'
 import Analytics from '@/components/analytics/Analytics'
@@ -17,6 +18,7 @@ import History from '@/components/history/History'
 import BatchProcessor from '@/components/batch/BatchProcessor'
 import QualityAssurance from '@/components/qa/QualityAssurance'
 import AdvancedHistoryFilter from '@/components/history/AdvancedHistoryFilter'
+import PerformanceMonitor from '@/components/monitoring/PerformanceMonitor'
 import { useKV } from '@github/spark/hooks'
 
 export interface ProcessedCommand {
@@ -69,7 +71,7 @@ function App() {
 
       <main className="container mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-3xl grid-cols-6 bg-card">
+          <TabsList className="grid w-full max-w-4xl grid-cols-7 bg-card">
             <TabsTrigger value="voice" className="gap-2">
               <Microphone size={18} weight="fill" />
               Voice
@@ -93,6 +95,10 @@ function App() {
             <TabsTrigger value="qa" className="gap-2">
               <CheckSquareOffset size={18} weight="fill" />
               QA
+            </TabsTrigger>
+            <TabsTrigger value="monitor" className="gap-2">
+              <Gauge size={18} weight="fill" />
+              Monitor
             </TabsTrigger>
           </TabsList>
 
@@ -118,6 +124,10 @@ function App() {
 
           <TabsContent value="qa" className="mt-6">
             <QualityAssurance commandHistory={commandHistory} />
+          </TabsContent>
+
+          <TabsContent value="monitor" className="mt-6">
+            <PerformanceMonitor commandHistory={commandHistory} />
           </TabsContent>
         </Tabs>
       </main>

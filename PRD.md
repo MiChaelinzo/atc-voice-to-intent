@@ -68,6 +68,13 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 - **Progression**: Navigate to QA → Review flagged communication → Approve as-is, Correct transcription, or Reject → Add notes → Submit review → Move to next → View review history
 - **Success criteria**: Clear review queue management, ability to correct transcriptions, comprehensive review statistics, and audit trail of all QA actions
 
+### Real-Time Performance Monitoring
+- **Functionality**: Live system health dashboard tracking CPU usage, memory allocation, API latency, recognition latency, error rates, and average confidence levels with configurable alert thresholds
+- **Purpose**: Provides operational visibility into system performance and proactive alerting when metrics exceed defined thresholds, supporting reliability and SLA monitoring
+- **Trigger**: Automatic monitoring begins on dashboard access, metrics update every 2 seconds with historical trend visualization
+- **Progression**: Navigate to Monitor → View system health overview → Monitor real-time metrics → Observe trend graphs → Receive threshold alerts → Adjust alert thresholds → Review performance history
+- **Success criteria**: Real-time metric updates, visual health indicators (healthy/warning/critical), configurable thresholds for all metrics, animated alerts for threshold violations, historical trend visualization with sparklines, and ability to pause/resume monitoring
+
 ## Edge Case Handling
 
 - **Multiple Language Support** - System provides configuration for 15+ languages including English variants (US, UK, AU, IN, SG), Asian languages (Mandarin, Cantonese, Japanese, Korean), European languages (French, German, Spanish, Portuguese, Russian), and Arabic
