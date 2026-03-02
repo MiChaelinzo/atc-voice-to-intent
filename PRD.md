@@ -69,11 +69,11 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 - **Success criteria**: Clear review queue management, ability to correct transcriptions, comprehensive review statistics, and audit trail of all QA actions
 
 ### Real-Time Performance Monitoring
-- **Functionality**: Live system health dashboard tracking CPU usage, memory allocation, API latency, recognition latency, error rates, and average confidence levels with configurable alert thresholds
-- **Purpose**: Provides operational visibility into system performance and proactive alerting when metrics exceed defined thresholds, supporting reliability and SLA monitoring
-- **Trigger**: Automatic monitoring begins on dashboard access, metrics update every 2 seconds with historical trend visualization
-- **Progression**: Navigate to Monitor → View system health overview → Monitor real-time metrics → Observe trend graphs → Receive threshold alerts → Adjust alert thresholds → Review performance history
-- **Success criteria**: Real-time metric updates, visual health indicators (healthy/warning/critical), configurable thresholds for all metrics, animated alerts for threshold violations, historical trend visualization with sparklines, and ability to pause/resume monitoring
+- **Functionality**: Advanced system health dashboard with real-time tracking of CPU usage, memory allocation, API latency, recognition latency, error rates, and average confidence levels. Features include configurable alert thresholds with persistence, comprehensive alert history tracking, metrics data export, health scoring algorithm, and multiple visualization tabs
+- **Purpose**: Provides operational visibility into system performance with proactive alerting when metrics exceed defined thresholds, comprehensive historical analysis, and data export capabilities for SLA monitoring and reporting
+- **Trigger**: Automatic monitoring begins on dashboard access with configurable update intervals (1s, 2s, 5s, 10s). Metrics and alert history persist between sessions using useKV
+- **Progression**: Navigate to Monitor → View system health overview with health score → Monitor real-time metrics across Overview/Metrics/History tabs → Observe animated trend graphs → Receive toast notifications for threshold alerts → Adjust configurable alert thresholds (persisted) → Export performance data as JSON → Review alert history with resolved/active status → Clear history as needed
+- **Success criteria**: Real-time metric updates with configurable intervals, visual health indicators (healthy/warning/critical) with calculated health score (0-100), six configurable thresholds persisted between sessions, animated toast alerts for threshold violations with auto-resolution detection, historical trend visualization with SVG sparklines, alert history with 100-item limit and resolved status tracking, metrics history with 1000-item limit, JSON export functionality, three-tab interface (Overview/Metrics/History), and ability to pause/resume monitoring with status persistence
 
 ## Edge Case Handling
 
