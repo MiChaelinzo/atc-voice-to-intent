@@ -10,7 +10,9 @@ import {
   Stack, 
   CheckSquareOffset, 
   FunnelSimple,
-  Gauge
+  Gauge,
+  Download,
+  GraduationCap
 } from '@phosphor-icons/react'
 import VoiceInput from '@/components/voice/VoiceInput'
 import Analytics from '@/components/analytics/Analytics'
@@ -19,6 +21,8 @@ import BatchProcessor from '@/components/batch/BatchProcessor'
 import QualityAssurance from '@/components/qa/QualityAssurance'
 import AdvancedHistoryFilter from '@/components/history/AdvancedHistoryFilter'
 import PerformanceMonitor from '@/components/monitoring/PerformanceMonitor'
+import ExportCenter from '@/components/export/ExportCenter'
+import TrainingMode from '@/components/training/TrainingMode'
 import { useKV } from '@github/spark/hooks'
 
 export interface ProcessedCommand {
@@ -71,7 +75,7 @@ function App() {
 
       <main className="container mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-4xl grid-cols-7 bg-card">
+          <TabsList className="grid w-full max-w-full grid-cols-9 bg-card">
             <TabsTrigger value="voice" className="gap-2">
               <Microphone size={18} weight="fill" />
               Voice
@@ -99,6 +103,14 @@ function App() {
             <TabsTrigger value="monitor" className="gap-2">
               <Gauge size={18} weight="fill" />
               Monitor
+            </TabsTrigger>
+            <TabsTrigger value="export" className="gap-2">
+              <Download size={18} weight="fill" />
+              Export
+            </TabsTrigger>
+            <TabsTrigger value="training" className="gap-2">
+              <GraduationCap size={18} weight="fill" />
+              Training
             </TabsTrigger>
           </TabsList>
 
@@ -128,6 +140,14 @@ function App() {
 
           <TabsContent value="monitor" className="mt-6">
             <PerformanceMonitor commandHistory={commandHistory} />
+          </TabsContent>
+
+          <TabsContent value="export" className="mt-6">
+            <ExportCenter commandHistory={commandHistory} />
+          </TabsContent>
+
+          <TabsContent value="training" className="mt-6">
+            <TrainingMode />
           </TabsContent>
         </Tabs>
       </main>

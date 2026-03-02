@@ -75,6 +75,21 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 - **Progression**: Navigate to Monitor → View system health overview with health score → Monitor real-time metrics across Overview/Metrics/History tabs → Observe animated trend graphs → Receive toast notifications for threshold alerts → Adjust configurable alert thresholds (persisted) → Export performance data as JSON → Review alert history with resolved/active status → Clear history as needed
 - **Success criteria**: Real-time metric updates with configurable intervals, visual health indicators (healthy/warning/critical) with calculated health score (0-100), six configurable thresholds persisted between sessions, animated toast alerts for threshold violations with auto-resolution detection, historical trend visualization with SVG sparklines, alert history with 100-item limit and resolved status tracking, metrics history with 1000-item limit, JSON export functionality, three-tab interface (Overview/Metrics/History), and ability to pause/resume monitoring with status persistence
 
+### Export & Reporting Center
+- **Functionality**: Comprehensive data export system supporting multiple formats (JSON, CSV, TXT) with configurable content filters, field selection, channel type filtering, confidence level filtering, and date range selection. Includes export preview, quick action presets, and detailed summary statistics
+- **Purpose**: Enables users to export processed communication data for external analysis, reporting, compliance documentation, training dataset creation, and integration with other systems
+- **Trigger**: User navigates to Export tab and configures export parameters
+- **Progression**: Navigate to Export → Configure format (JSON/CSV/TXT) → Select content to include (metadata, transcriptions, commands) → Apply filters (channel, confidence, date range) → Preview export summary → Execute export with one-click → Download file
+- **Success criteria**: Support for three export formats with format-specific optimizations, granular content selection, multi-criteria filtering with live preview of record counts, quick action presets for common export scenarios, proper data formatting and encoding for each format type, and successful file download
+
+### Training Mode & Command Library
+- **Functionality**: Interactive training system with 6+ structured training modules across multiple ATC command categories (Altitude Clearances, Heading Instructions, Position Reports, Frequency Changes, Radar Contact). Each module includes difficulty levels (Beginner, Intermediate, Advanced), hints system, common mistakes guidance, and answer validation with scoring
+- **Purpose**: Provides hands-on practice for ATC command recognition and extraction, helping users understand ICAO phraseology, command types, parameter extraction, and system capabilities through structured learning paths
+- **Trigger**: User navigates to Training tab and selects a module to practice
+- **Progression**: Navigate to Training → View progress dashboard (overall progress %, accuracy rate, completed modules) → Filter modules by category or difficulty → Select module → Read ATC phraseology → Submit answer identifying command type and parameters → Receive instant feedback → View hints if needed → See correct answer with common mistakes → Track accuracy per module → Practice again or move to next module
+- **Success criteria**: Six training modules covering major command types, three difficulty levels with appropriate complexity, hint system to guide learning, answer validation with correctness checking, per-module accuracy tracking persisted between sessions, overall progress visualization, filtering by category and difficulty, detailed answer explanations with common mistakes, and ability to retry modules for improved scores
+
+
 ## Edge Case Handling
 
 - **Multiple Language Support** - System provides configuration for 15+ languages including English variants (US, UK, AU, IN, SG), Asian languages (Mandarin, Cantonese, Japanese, Korean), European languages (French, German, Spanish, Portuguese, Russian), and Arabic
