@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { toast } from 'sonner'
 import { 
   GraduationCap, 
@@ -16,9 +17,11 @@ import {
   Trophy,
   Star,
   Target,
-  BookOpen
+  BookOpen,
+  Database
 } from '@phosphor-icons/react'
 import { useKV } from '@github/spark/hooks'
+import DialectDatasets from './DialectDatasets'
 
 interface TrainingModule {
   id: string
@@ -178,6 +181,7 @@ const TRAINING_MODULES: TrainingModule[] = [
 ]
 
 export default function TrainingMode() {
+  const [activeTab, setActiveTab] = useState('modules')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all')
   const [currentModule, setCurrentModule] = useState<TrainingModule | null>(null)
@@ -387,8 +391,20 @@ export default function TrainingMode() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-3">
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <TabsList className="grid w-full max-w-md grid-cols-2 bg-card">
+        <TabsTrigger value="modules" className="gap-2">
+          <GraduationCap size={18} weight="fill" />
+          Training Modules
+        </TabsTrigger>
+        <TabsTrigger value="datasets" className="gap-2">
+          <Database size={18} weight="fill" />
+          Dialect Datasets
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="modules" className="space-y-6">
+        <div className="grid gap-6 md:grid-cols-3">
         <Card className="p-6 space-y-2">
           <div className="flex items-center gap-2 text-accent">
             <Trophy size={24} weight="fill" />
@@ -513,6 +529,11 @@ export default function TrainingMode() {
           <p className="text-sm text-muted-foreground mt-2">Try adjusting your category or difficulty selection</p>
         </Card>
       )}
-    </div>
+      </TabsContent>
+
+      <TabsContent value="datasets" className="space-y-6">
+        <DialectDatasets />
+      </TabsContent>
+    </Tabs>
   )
 }
