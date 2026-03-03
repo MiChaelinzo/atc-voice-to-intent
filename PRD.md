@@ -12,6 +12,13 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 
 ## Essential Features
 
+### Welcome & Onboarding Experience
+- **Functionality**: Multi-step welcome flow introducing platform capabilities with authentication (login/signup) or guest access option
+- **Purpose**: Provides professional onboarding experience for new users, establishes platform context, and enables user account management with persistent sessions
+- **Trigger**: First-time platform access or when user clicks "Sign In" from header menu
+- **Progression**: Welcome screen with platform overview and statistics → Platform capabilities showcase with 5 key features → Authentication screen (login or signup with role selection) → Skip option available at any step → Main platform access with user session
+- **Success criteria**: Smooth animated transitions between steps, clear value proposition communication, functional login/signup with form validation, persistent user sessions using useKV, role-based user profiles (Controller, Supervisor, Analyst, Researcher, Developer, Admin), demo credentials provided, and easy skip-to-platform option for guest users
+
 ### Voice Input & Transcription
 - **Functionality**: Supports real-time ATC voice communication processing with both VHF and HF channel characteristics, multiple language selection, and accent-specific recognition profiles
 - **Purpose**: Demonstrates the core speech-to-text capability with accent-agnostic recognition across diverse languages and regional variations
@@ -102,6 +109,13 @@ This is a sophisticated domain-specific application that demonstrates multi-stag
 - **Trigger**: User navigates to Chat tab and begins conversation by typing message, recording voice, or uploading files
 - **Progression**: Navigate to Chat → View welcome message with assistant capabilities → Type question or upload files → Attach files via paperclip button or drag-drop → Record voice message via microphone button → Send message → Assistant processes with "Thinking..." indicator → Receive detailed AI-generated response → Continue conversation with context awareness → Clear chat history when needed → Messages persist between sessions
 - **Success criteria**: Real-time AI responses from GPT-4o with aviation expertise, successful voice recording and playback, file uploads with preview (images/videos visible inline), 10MB file size validation, attachment management with removal capability, persistent chat history using useKV, auto-scrolling to newest messages, keyboard shortcuts (Enter to send, Shift+Enter for new line), error handling with user-friendly toasts, and responsive mobile-friendly layout
+
+### User Profile & Session Management
+- **Functionality**: Persistent user authentication with profile management, role-based access, and session tracking displayed in header dropdown menu
+- **Purpose**: Enables personalized platform experience, tracks user activity, supports role-specific features, and maintains secure authentication state across sessions
+- **Trigger**: User logs in via welcome page or clicks profile menu in header
+- **Progression**: Login/signup via onboarding → User session established → Profile info displayed in header (name, email, role) → Access profile dropdown → View session details → Sign out option → Session cleared
+- **Success criteria**: User data persists between sessions using useKV, profile dropdown shows complete user info, sign-out clears session and returns to welcome page, demo user pre-seeded on first app load, and guest mode available without authentication
 
 
 ## Edge Case Handling

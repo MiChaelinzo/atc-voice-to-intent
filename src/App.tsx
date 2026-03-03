@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Card } from '@/components/ui/card'
 import { Toaster } from '@/components/ui/sonner'
@@ -14,8 +14,19 @@ import {
   Download,
   GraduationCap,
   Users,
-  Chats
+  Chats,
+  SignOut,
+  User
 } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import VoiceInput from '@/components/voice/VoiceInput'
 import Analytics from '@/components/analytics/Analytics'
 import History from '@/components/history/History'
@@ -28,7 +39,9 @@ import TrainingMode from '@/components/training/TrainingMode'
 import CollaborationHub from '@/components/collaboration/CollaborationHub'
 import ChatInterface from '@/components/chatbot/ChatInterface'
 import ThemeController from '@/components/background/ThemeController'
+import WelcomePage from '@/components/auth/WelcomePage'
 import { useKV } from '@github/spark/hooks'
+import { toast } from 'sonner'
 
 export interface ProcessedCommand {
   id: string
@@ -52,6 +65,25 @@ export interface ExtractedCommand {
 function App() {
   const [activeTab, setActiveTab] = useState('voice')
   const [commandHistory = [], setCommandHistory] = useKV<ProcessedCommand[]>('atc-command-history', [])
+  const [hasCompletedOnboarding = false, setHasCompletedOnboarding] = useKV<boolean>('atc-onboarding-complete', false)
+  const [currentUser, setCurrentUser] = useKV<any>('atc-current-user', null)
+
+  useEffect(() => {
+    const initializeDemoUser = async () => {
+      const users = await window.spark.kv.get<any[]>('atc-users') || []
+      if (users.length === 0) {
+        await window.spark.kv.set('atc-users', [{
+          id: 'demo-user',
+          name: 'Demo Controller',
+          email: 'controller@airlab.sg',
+          password: 'demo123',
+          role: 'controller',
+          createdAt: Date.now()
+        }])
+      }
+    }
+    initializeDemoUser()
+  }, [])
 
   const addToHistory = (command: ProcessedCommand) => {
     setCommandHistory((current = []) => [command, ...current].slice(0, 100))
@@ -61,19 +93,77 @@ function App() {
     setCommandHistory((current = []) => [...commands, ...current].slice(0, 100))
   }
 
+  const handleOnboardingComplete = () => {
+    setHasCompletedOnboarding(true)
+  }
+
+  const handleLogout = () => {
+    setCurrentUser(null)
+    toast.success('Logged out successfully')
+  }
+
+  if (!hasCompletedOnboarding) {
+    return <WelcomePage onComplete={handleOnboardingComplete} />
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground relative">
       <ThemeController />
       <Toaster />
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50 relative">
         <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Airplane size={28} weight="bold" className="text-accent" />
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">AIR Lab ATC</h1>
                 <p className="text-xs text-muted-foreground">Voice Command Recognition & Translation</p>
               </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {currentUser && (
+                <div className="hidden md:flex items-center gap-2 text-sm">
+                  <div className="text-right">
+                    <div className="font-medium">{currentUser.name}</div>
+                    <div className="text-xs text-muted-foreground capitalize">{currentUser.role}</div>
+                  </div>
+                </div>
+              )}
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon" className="rounded-full">
+                    <User size={20} weight="bold" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>
+                    {currentUser ? (
+                      <div>
+                        <div className="font-semibold">{currentUser.name}</div>
+                        <div className="text-xs text-muted-foreground">{currentUser.email}</div>
+                        <div className="text-xs text-muted-foreground capitalize mt-1">{currentUser.role}</div>
+                      </div>
+                    ) : (
+                      'Guest User'
+                    )}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {currentUser && (
+                    <DropdownMenuItem onClick={handleLogout} className="gap-2">
+                      <SignOut size={16} />
+                      Sign Out
+                    </DropdownMenuItem>
+                  )}
+                  {!currentUser && (
+                    <DropdownMenuItem onClick={() => setHasCompletedOnboarding(false)} className="gap-2">
+                      <User size={16} />
+                      Sign In
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
